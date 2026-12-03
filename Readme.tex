@@ -1,0 +1,911 @@
+% Сборка: xelatex Readme.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\babelfont{rm}{PT Serif}
+\babelfont{sf}{PT Sans}
+\babelfont{tt}[Scale=MatchLowercase]{Courier New}
+
+\usepackage[a4paper, top=2.2cm, bottom=2.2cm, left=2.2cm, right=2.2cm, headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows,calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage[nobottomtitles*]{titlesec}
+\usepackage[unicode,bookmarksnumbered,colorlinks=true,linkcolor=linkblue,urlcolor=linkblue,citecolor=linkblue]{hyperref}
+
+\definecolor{ink}{HTML}{1C2833}
+\definecolor{muted}{HTML}{5C6B73}
+\definecolor{linec}{HTML}{2C4A6E}
+\definecolor{linkblue}{HTML}{1F4E79}
+\definecolor{fillA}{HTML}{E7EEF5}
+\definecolor{fillB}{HTML}{F6F1E4}
+\definecolor{fillC}{HTML}{E7F0EA}
+\definecolor{fillD}{HTML}{F3E8E4}
+\definecolor{rulec}{HTML}{D5DDE3}
+
+\tcbuselibrary{skins}
+\tcbset{
+  colback=fillA,
+  colframe=linec,
+  boxrule=0.4pt,
+  arc=1pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt,
+  fonttitle=\sffamily\bfseries\small
+}
+
+\captionsetup{font=small, labelfont={sf,bf}, skip=6pt, hypcap=true}
+\setlist[itemize]{leftmargin=1.4em, itemsep=0.28em, topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=0.28em, topsep=0.35em}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash\sffamily}p{#1}}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+
+\titlespacing*{\section}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsection}{0pt}{1.05em}{0.35em}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted} Радар перспективных молекул}
+\fancyhead[R]{\small\sffamily\color{muted} System design}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\sffamily\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\hypersetup{
+  pdftitle={Радар перспективных лекарственных молекул},
+  pdfauthor={Z.ai},
+  pdfsubject={Верхнеуровневый system design кейса Изварино Фарма},
+  pdflang={ru},
+  bookmarksopen=true
+}
+
+\color{ink}
+\widowpenalty=10000
+\clubpenalty=10000
+\tolerance=400
+\emergencystretch=2.5em
+\raggedbottom
+\hbadness=4000
+\hfuzz=1pt
+
+\newcommand{\ent}[1]{\textsf{#1}}
+\newcommand{\figgap}{\vspace{0.4em}}
+
+\tikzset{
+  box/.style={
+    draw=linec, line width=0.5pt, rounded corners=1.6pt, align=center,
+    font=\sffamily\footnotesize, fill=fillA, inner sep=3.2pt,
+    text width=3.35cm, minimum height=8mm
+  },
+  wide/.style={box, text width=7.5cm, minimum height=8.5mm},
+  decision/.style={box, text width=7.5cm, fill=fillB},
+  branch/.style={box, text width=4.5cm, fill=fillC},
+  storebox/.style={box, fill=fillC},
+  outbox/.style={box, fill=fillD, text width=7.5cm},
+  arr/.style={->, >=stealth, line width=0.6pt, draw=linec},
+  darr/.style={arr, dashed},
+  lbl/.style={font=\sffamily\scriptsize, text=muted, fill=white, inner sep=1pt},
+  actor/.style={
+    draw=linec, line width=0.5pt, fill=fillA, rounded corners=1.4pt,
+    font=\sffamily\footnotesize\bfseries, align=center,
+    minimum width=1.35cm, minimum height=7mm, inner sep=2pt
+  },
+  layer/.style={
+    draw=linec, line width=0.5pt, rounded corners=1.6pt, align=center,
+    font=\sffamily\footnotesize, fill=fillA, inner sep=5pt, text width=14.6cm
+  }
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+{\sffamily\bfseries\fontsize{22}{26}\selectfont Радар перспективных\\[0.15em] лекарственных молекул\par}
+\vspace{2.5mm}
+{\sffamily\large Верхнеуровневый system design\par}
+\vspace{1.6mm}
+{\small\color{muted} Кейс «Изварино Фарма»\enspace·\enspace дубль \textsf{Readme.md}\par}
+\end{center}
+\vspace{1mm}
+\noindent{\color{rulec}\rule{\textwidth}{0.4pt}}
+
+\begingroup
+\small
+\tableofcontents
+\endgroup
+\vspace{1mm}
+\noindent{\color{rulec}\rule{\textwidth}{0.4pt}}
+
+\section{Назначение}
+
+Верхнеуровневый system design прототипа для кейса «Изварино Фарма». Документ описывает абстракции и главные сущности, а не выбор технологий и не схему базы данных.
+
+Вопрос, на который отвечает система: какие молекулы и клеточные продукты стоит изучить для разработки, лицензирования или производства в России. Поиск новых сигналов идёт по США, Японии и Китаю. Россия~--- рынок, на котором оценивают спрос, доступную терапию, права и возможность запуска.
+
+Рак предстательной железы в учебных материалах~--- пример когорты и расчёта, не ограничение радара.
+
+Схемы ниже перерисованы в TikZ и повторяют схемы Mermaid из \textsf{Readme.md}: состав узлов, развилки и направление потока те же. Подписи сокращены только там, где иначе текст не читался бы на странице A4.
+
+\section{Границы}
+
+Система делает четыре вещи.
+
+\begin{enumerate}
+  \item По запросу заболевания находит релевантные методологии, подходы и типовые решения.
+  \item Собирает из предзагруженных срезов кандидатов и связывает их в досье.
+  \item Оценивает перспективность относительно практики в России и возможностей компании.
+  \item Считает потребность и выручку в трёх сценариях и фиксирует рекомендацию с условием пересмотра.
+\end{enumerate}
+
+Допустимые действия: собственная разработка, лицензирование, производство, наблюдать, снизить приоритет.
+
+Система не назначает лечение, не заменяет клиническую рекомендацию и не считает черновик схемы РПЖ официальным маршрутом.
+
+\section{Принципы}
+
+Эти правила сильнее удобства генерации. Если текст модели им противоречит, в отчёт попадает пометка противоречия, а не сглаженный вывод.
+
+\begin{table}[htbp]
+\centering
+\caption{Принципы, которые не отдаются модели на откуп.}
+\label{tab:principles}
+\begin{tabularx}{\textwidth}{@{}P{3.7cm} Y@{}}
+\toprule
+\textbf{Принцип} & \textbf{Что это значит в системе} \\
+\midrule
+Три даты отдельно &
+У записи есть дата события, дата публикации и дата загрузки. Они не схлопываются в одну. \\
+Факт отдельно от допущения &
+Наблюдение ссылается на источник. Оценка помечена как допущение и доступна для правки. \\
+Повтор не усиливает сигнал &
+Одна и та же запись в двух реестрах и пересекающиеся когорты не суммируются. \\
+Пустота видна &
+Нет данных, данные противоречат друг другу и источник недоступен~--- три разных состояния, не ноль и не пропуск. \\
+Арифметика детерминирована &
+Упаковки, выручка и срабатывание условия пересмотра считает калькулятор. Модель объясняет числа, но не владеет формулой. \\
+Отрицательный результат остаётся &
+Остановка исследования, отказ или отзыв понижают приоритет и остаются в досье. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Как устроено решение}
+
+До запроса на машине, где хостится решение, лежат срезы и справочники. Эмбеддинги карточек уже посчитаны. На запрос рекомендатель не обходит реестры заново: он ищет ближайшие карточки и подтягивает связанные с ними факты.
+
+Ищется не вся база испытаний, а три заранее подготовленных корпуса:
+
+\begin{itemize}
+  \item методологии~--- как связать досье, как судить о сопоставимости, какую формулу спроса применять;
+  \item подходы~--- механизм, модальность, схема, линия, биомаркер;
+  \item решения~--- типовые продуктовые гипотезы и условия, при которых вывод меняется.
+\end{itemize}
+
+Сырые записи испытаний и регистраций присоединяются после поиска, по связям карточек и по фильтрам заболевания, периода и среза. Так повтор одной молекулы под разными именами не становится вторым кандидатом: кластеры алиасов посчитаны заранее.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 5mm]
+  \node[box] (raw) {Срезы реестров и справочники РФ};
+  \node[box, right=of raw] (norm) {Нормализация записей};
+  \node[box, right=of norm] (alias) {Кластеры алиасов};
+  \node[storebox, below=of alias] (store) {Dataset Store};
+  \node[box, below=of norm] (cards) {Карточки методологий, подходов и решений};
+  \node[box, below=of cards] (emb) {Эмбеддинги карточек};
+  \node[storebox, right=of emb] (index) {Vector Index};
+
+  \draw[arr] (raw) -- (norm);
+  \draw[arr] (norm) -- (alias);
+  \draw[arr] (alias) -- (store);
+  \draw[arr] (norm) -- (cards);
+  \draw[arr] (cards) -- (emb);
+  \draw[arr] (emb) -- (index);
+  \draw[arr] (norm.east) to[out=-20, in=160] (store.north west);
+\end{tikzpicture}
+\caption{Предзагрузка. В \ent{Dataset Store} попадают и кластеры алиасов, и нормализованные записи. В индекс кладутся эмбеддинги карточек, не сырой реестр.}
+\label{fig:preload}
+\end{figure}
+
+На запрос оркестратор собирает контекст, отдаёт его модели в JSON, забирает структурированный разбор, отдаёт входы в калькулятор и только потом просит рекомендацию поверх уже посчитанных чисел. Рассуждения пишутся в интерфейс по мере появления. Отчёт в Markdown появляется, когда прогон завершён, и содержит лог рассуждений.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 7mm]
+  \node[box, text width=3.3cm] (ui) {Web UI};
+  \node[box, text width=3.3cm, right=of ui] (orch) {Orchestrator};
+  \node[box, text width=3.3cm, right=of orch] (llm) {LLM Adapter};
+  \node[storebox, text width=3.3cm, below=of ui] (index) {Vector Index};
+  \node[storebox, text width=3.3cm, below=of orch] (store) {Dataset Store};
+  \node[box, text width=3.3cm, below=of llm] (calc) {Calculation Engine};
+  \node[box, text width=3.6cm, below=of calc] (rep) {Report Writer};
+
+  \draw[arr] (ui) -- (orch);
+  \draw[arr] (orch) -- (llm);
+  \draw[arr] (orch) -- (index);
+  \draw[arr] (orch) -- (store);
+  \draw[arr] (llm) -- (calc);
+  \draw[arr] (calc) -- (rep);
+  \draw[arr] (rep.west) -- (rep.west -| ui.east) -- (ui.east);
+\end{tikzpicture}
+\caption{Компоненты на запрос. Стрелки~--- основной вызов: запрос, поиск, факты, контекст, числа, отчёт. Пересчёт слайдеров идёт из интерфейса прямо в калькулятор. Полный обмен~--- на рис.~\ref{fig:seq}.}
+\label{fig:runtime}
+\end{figure}
+
+Пересчёт цены, доли назначений или года запуска не запускает поиск заново и не просит модель заново вспомнить факты. Срабатывание условия пересмотра тоже детерминировано: если порог пройден, действие меняется даже без второго вызова модели. Повторная формулировка вывода моделью допустима, но не может отменить сработавший порог.
+
+\refstepcounter{figure}\label{fig:seq}
+\begin{landscape}
+\thispagestyle{empty}
+\vspace*{-8mm}
+\begin{center}
+{\sffamily\bfseries Поток одного запроса}\hfill{\small\color{muted} рис.~\thefigure}\\[1.2mm]
+{\footnotesize\color{muted}
+Экс~--- эксперт;\enspace
+UI~--- Web UI;\enspace
+Ор~--- Orchestrator;\enspace
+Инд~--- Vector Index;\enspace
+Хр~--- Dataset Store;\enspace
+LLM~--- LLM Adapter;\enspace
+Кал~--- Calculation Engine;\enspace
+Отч~--- Report Writer.}
+\vspace{1.5mm}
+
+\begin{tikzpicture}[x=2.85cm, y=0.38cm, >=stealth]
+  \foreach \i/\name in {0/Экс, 1/UI, 2/Ор, 3/Инд, 4/Хр, 5/LLM, 6/Кал, 7/Отч} {
+    \node[actor] (a\i) at (\i,0) {\name};
+    \draw[linec, densely dotted, line width=0.4pt] (\i,-0.7) -- (\i,-18.4);
+  }
+  \newcommand{\num}[2]{\node[font=\sffamily\scriptsize, anchor=east, text=muted] at (-0.62,-#1) {#2};}
+  \num{1}{1}  \draw[arr] (0,-1) -- (1,-1);
+  \num{2}{2}  \draw[arr] (1,-2) -- (2,-2);
+  \num{3}{3}  \draw[arr] (2,-3) -- (3,-3);
+  \num{4}{4}  \draw[darr] (3,-4) -- (2,-4);
+  \num{5}{5}  \draw[arr] (2,-5) -- (4,-5);
+  \num{6}{6}  \draw[darr] (4,-6) -- (2,-6);
+  \num{7}{7}  \draw[arr] (2,-7) -- (5,-7);
+  \num{8}{8}  \draw[darr] (5,-8) -- (1,-8);
+  \num{9}{9}  \draw[darr] (5,-9) -- (2,-9);
+  \num{10}{10} \draw[arr] (2,-10) -- (6,-10);
+  \num{11}{11} \draw[darr] (6,-11) -- (2,-11);
+  \num{12}{12} \draw[arr] (2,-12) -- (5,-12);
+  \num{13}{13} \draw[darr] (5,-13) -- (2,-13);
+  \num{14}{14} \draw[arr] (2,-14) -- (7,-14);
+  \num{15}{15} \draw[darr] (7,-15) -- (1,-15);
+  \num{16}{16} \draw[arr] (0,-16) -- (1,-16);
+  \num{17}{17} \draw[arr] (1,-17) -- (6,-17);
+  \num{18}{18} \draw[darr] (6,-18) -- (1,-18);
+\end{tikzpicture}
+
+\vspace{2.5mm}
+{\footnotesize
+\begin{tabular}{@{}r p{10.2cm} r p{10.2cm}@{}}
+1 & Эксперт задаёт заболевание и период. &
+10 & Оркестратор отдаёт входы трёх сценариев. \\
+2 & Интерфейс передаёт \ent{Query}. &
+11 & Калькулятор возвращает получателей, упаковки и выручку. \\
+3 & Поиск ближайших методологий, подходов и решений. &
+12 & Модели возвращают уже посчитанные числа, без права их менять. \\
+4 & Индекс отвечает top-k с источниками. &
+13 & Модель формулирует рекомендацию, риск и условие пересмотра. \\
+5 & Запрос записей среза, алиасов и справочников РФ. &
+14 & В отчёт уходят досье, лог, источники и расчёт. \\
+6 & Хранилище возвращает факты, пробелы и противоречия. &
+15 & Интерфейс получает Markdown-отчёт. \\
+7 & В модель уходит \ent{ContextPack}. &
+16 & Эксперт меняет цену, долю назначений или год запуска. \\
+8 & Рассуждения стримятся в интерфейс. &
+17 & В калькулятор уходят только изменённые входы. \\
+9 & Модель возвращает черновик досье и помеченные допущения. &
+18 & Новый сценарий и ответ, сработал ли порог. \\
+\end{tabular}}\\[1.4mm]
+{\footnotesize Пунктир~--- ответ. Шаги 16--18 не открывают поиск заново и не просят модель заново установить факты.}
+\end{center}
+\end{landscape}
+
+\section{Компоненты}
+
+\begin{table}[htbp]
+\centering
+\caption{Кто чем владеет. Идентичность кандидата в прототипе~--- предрассчитанный кластер алиасов, не отдельный онлайн-сервис.}
+\label{tab:components}
+\begin{tabularx}{\textwidth}{@{}P{3.15cm} Y Y@{}}
+\toprule
+\textbf{Компонент} & \textbf{Ответственность} & \textbf{Чего не делает} \\
+\midrule
+Web UI &
+Запрос, стрим рассуждений, досье, слайдеры сценария, ссылка на отчёт. &
+Не считает выручку и не склеивает алиасы. \\
+Orchestrator &
+Собирает контекст, вызывает поиск, модель и калькулятор, следит за порядком шагов. &
+Не хранит формулу и не подменяет пробел догадкой. \\
+Dataset Store &
+Предзагруженные срезы, справочники РФ, кластеры алиасов, три даты на запись. &
+Не ищет похожий текст. \\
+Vector Index &
+Быстрый поиск по эмбеддингам карточек. &
+Не индексирует сырой реестр как основной путь. \\
+LLM Adapter &
+JSON на вход и на выход, стрим рассуждений. &
+Не владеет арифметикой спроса. \\
+Calculation Engine &
+Единственный владелец формул упаковок, выручки и порогов пересмотра. &
+Не интерпретирует клинический текст. \\
+Report Writer &
+Markdown с логом, источниками, допущениями и статусом прогона. &
+Не дописывает отсутствующие источники. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Главные сущности}
+
+Четыре слоя. Нижний не зависит от запроса. Верхний появляется только в прогоне.
+
+\begin{table}[htbp]
+\centering
+\caption{Слои сущностей.}
+\label{tab:layers}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.5cm} Y Y@{}}
+\toprule
+\textbf{Слой} & \textbf{Сущности} & \textbf{Зачем} \\
+\midrule
+Каталог и когорта &
+\ent{Disease}, \ent{ClinicalState}, \ent{Guideline}, \ent{PopulationStat}, \ent{Cohort} &
+Для кого оцениваем спрос. \\
+Сигналы поиска &
+\ent{Snapshot}, \ent{SourceRecord}, \ent{Trial}, \ent{RegistrationEvent}, \ent{Candidate}, \ent{AliasLink}, \ent{RightsHolder}, \ent{PatentRight} &
+Что произошло в США, Японии и Китае и кому это принадлежит. \\
+То, что ищет рекомендатель &
+\ent{Approach}, \ent{MethodologyCard}, \ent{SolutionCard} &
+Как анализировать и какие варианты действий вообще уместны. \\
+Продукты прогона &
+\ent{Query}, \ent{ContextPack}, \ent{Dossier}, \ent{ProspectivityAssessment}, \ent{DemandModel}, \ent{Scenario}, \ent{Recommendation}, \ent{Gap}, \ent{Assumption}, \ent{Report} &
+Что видит эксперт и что можно пересчитать. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+  \node[layer, fill=fillA] (cat) {%
+    \textbf{Каталог и когорта}\\[1pt]
+    Disease \enspace·\enspace ClinicalState \enspace·\enspace Guideline \enspace·\enspace PopulationStat \enspace·\enspace Cohort};
+  \node[layer, fill=fillC, below=of cat] (sig) {%
+    \textbf{Сигналы поиска}\\[1pt]
+    Snapshot \enspace·\enspace SourceRecord \enspace·\enspace Trial \enspace·\enspace RegistrationEvent\\
+    Candidate \enspace·\enspace AliasLink \enspace·\enspace RightsHolder \enspace·\enspace PatentRight};
+  \node[layer, fill=fillB, below=of sig] (card) {%
+    \textbf{Карточки рекомендателя}\\[1pt]
+    Approach \enspace·\enspace MethodologyCard \enspace·\enspace SolutionCard};
+  \node[layer, fill=fillD, below=of card] (run) {%
+    \textbf{Продукты прогона}\\[1pt]
+    Query \enspace·\enspace ContextPack \enspace·\enspace Dossier \enspace·\enspace ProspectivityAssessment\\
+    DemandModel \enspace·\enspace Scenario \enspace·\enspace Recommendation \enspace·\enspace Gap \enspace·\enspace Assumption \enspace·\enspace Report};
+  \draw[arr] (cat) -- (sig);
+  \draw[arr] (sig) -- (card);
+  \draw[arr] (card) -- (run);
+\end{tikzpicture}
+\caption{Слои снизу вверх по времени появления. Стрелка здесь~--- «используется при сборке следующего слоя», не владение. Все рёбра модели~--- в табл.~\ref{tab:er}.}
+\label{fig:layers}
+\end{figure}
+
+\begin{xltabular}{\textwidth}{@{}P{3.55cm} Y P{3.85cm}@{}}
+\caption{Связи сущностей. Каждая строка~--- одно ребро схемы из \textsf{Readme.md}.}
+\label{tab:er}\\
+\toprule
+\textbf{От} & \textbf{Связь} & \textbf{К} \\
+\midrule
+\endfirsthead
+\caption[]{Связи сущностей, продолжение}\\
+\toprule
+\textbf{От} & \textbf{Связь} & \textbf{К} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\ent{Disease} & уточняет клинические состояния & \ent{ClinicalState} \\
+\ent{ClinicalState} & задаёт когорту & \ent{Cohort} \\
+\ent{Guideline} & описывает состояние & \ent{ClinicalState} \\
+\ent{PopulationStat} & задаёт численность & \ent{Cohort} \\
+\ent{Snapshot} & содержит записи & \ent{SourceRecord} \\
+\ent{SourceRecord} & может быть исследованием & \ent{Trial} \\
+\ent{SourceRecord} & может быть регистрационным событием & \ent{RegistrationEvent} \\
+\ent{Candidate} & известен как & \ent{AliasLink} \\
+\ent{AliasLink} & указывает на запись & \ent{SourceRecord} \\
+\ent{Candidate} & изучается в & \ent{Trial} \\
+\ent{Candidate} & заявлен как & \ent{RegistrationEvent} \\
+\ent{RightsHolder} & владеет & \ent{PatentRight} \\
+\ent{Candidate} & защищён & \ent{PatentRight} \\
+\ent{Approach} & применим к & \ent{Candidate} \\
+\ent{MethodologyCard} & задаёт правила разбора & \ent{Approach} \\
+\ent{SolutionCard} & предлагает контур действия & \ent{Approach} \\
+\ent{Query} & собирает & \ent{ContextPack} \\
+\ent{ContextPack} & включает & \ent{MethodologyCard} \\
+\ent{ContextPack} & включает & \ent{Approach} \\
+\ent{ContextPack} & включает & \ent{SolutionCard} \\
+\ent{ContextPack} & включает & \ent{Candidate} \\
+\ent{Candidate} & разбирается в & \ent{Dossier} \\
+\ent{Dossier} & строится для & \ent{Cohort} \\
+\ent{Dossier} & оценивается в & \ent{Prospectivity}\allowbreak\ent{Assessment} \\
+\ent{Dossier} & считается в & \ent{DemandModel} \\
+\ent{DemandModel} & варьируется как & \ent{Scenario} \\
+\ent{Dossier} & завершается & \ent{Recommendation} \\
+\ent{Dossier} & фиксирует & \ent{Gap} \\
+\ent{Dossier} & фиксирует & \ent{Assumption} \\
+\ent{Report} & публикует & \ent{Dossier} \\
+\end{xltabular}
+
+\subsection{Каталог и когорта}
+
+\ent{Disease}~--- заболевание запроса. Радар не привязан к одной нозологии: набор признаков когорты меняется, логика связывания нет.
+
+\ent{ClinicalState}~--- клиническое состояние, по которому сравнивают варианты лечения. Для РПЖ это стадия, метастазы, гормональная чувствительность, линия, анамнез и биомаркеры. Для другого заболевания набор другой. Состояние не равно стадии~IV: N1M0 и M1 не смешиваются.
+
+\ent{Guideline}~--- клиническая рекомендация или инструкция, с которой сопоставляют состояние. Для учебного контура РПЖ это ветви ESMO, RUSSCO, Минздрава РФ и показание в российской инструкции.
+
+\ent{PopulationStat}~--- численность группы. Пациенты и зарегистрированные опухоли хранятся раздельно. У числа есть источник, знаменатель и признак «наблюдение» или «оценка».
+
+\ent{Cohort}~--- группа пациентов с заданными признаками, на которой считают спрос. Когорта ссылается на состояние, территорию, год и правило отбора. Пересечение подгрупп хранится явно, чтобы не сложить одних и тех же людей дважды.
+
+\subsection{Сигналы поиска}
+
+\ent{Snapshot}~--- датированный срез по США, Японии и Китаю. Прототип хранит два среза. Сравнение срезов показывает, какое событие изменило приоритет.
+
+\ent{SourceRecord}~--- одна загруженная запись. Обязательные поля дат: событие, публикация, загрузка. Статус данных: есть, нет, противоречие, источник недоступен.
+
+\ent{Trial}~--- исследование. Фаза, в том числе совмещённая, сохраняется как в источнике. Учитываются результаты III~фазы, если они есть у кандидата, которого радар уже ведёт. Отрицательный результат и остановка~--- такие же события, как промежуточные данные.
+
+\ent{RegistrationEvent}~--- подача, принятие заявки, одобрение, новое показание, отказ или отзыв. География события~--- США, Япония или Китай. Российская регистрация живёт в справочнике рынка, не в географии поиска.
+
+\ent{Candidate}~--- молекула или клеточный продукт, с которым работает досье. Один кандидат может прийти под кодом разработки в одном реестре и под другим именем в другом.
+
+\ent{AliasLink}~--- связь «этот код или имя в этом источнике принадлежит этому кандидату». Повтор одной записи и второе исследование той же молекулы~--- разные типы связи. Первый не создаёт новый сигнал. Второй остаётся отдельным доказательством.
+
+\ent{RightsHolder} и \ent{PatentRight}~--- кто распоряжается правами, на какой территории и на какой продукт. Если этого нет, досье не молчит: в нём пробел, а не выдуманный правообладатель.
+
+\begin{table}[htbp]
+\centering
+\caption{Источники сигналов. Справочники рынка РФ в эту географию не входят.}
+\label{tab:sources}
+\begin{tabularx}{\textwidth}{@{}P{2.6cm} Y Y@{}}
+\toprule
+\textbf{География} & \textbf{Исследования} & \textbf{Регистрация} \\
+\midrule
+США & ClinicalTrials.gov & FDA, Drugs@FDA, Purple Book \\
+Япония & jRCT, JPRN & MHLW, материалы PMDA \\
+Китай & CDE, дополнительно ChiCTR & NMPA \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Справочники рынка РФ~--- не география поиска: ГРЛС, клинические рекомендации, статистика по заболеванию, закупки, Роспатент и ЕАПВ. Публикации дополняют реестры, но не заменяют дату события в реестре.
+
+\subsection{То, что ищет рекомендатель}
+
+\ent{Approach}~--- подход, который может подойти заболеванию: механизм, модальность, схема, линия, биомаркер. Для известного класса карточка указывает, для каких состояний подход уже подтверждён данными. Для нового механизма карточка хранит статус гипотезы и ссылку на обоснование, а не выдаёт гипотезу за показание.
+
+\ent{MethodologyCard}~--- кусок методологии, а не сырой реестр. Три семейства карточек соответствуют трём вопросам кейса: как связать данные в досье, как оценивать перспективность, как считать потребность и выручку. Карточка ссылается на формулу калькулятора по идентификатору. Саму формулу модель из карточки не переписывает.
+
+\ent{SolutionCard}~--- типовой контур решения компании: что нужно обосновать для разработки, лицензии или производства и какие условия переводят рекомендацию в «наблюдать» или «снизить приоритет». Это шаблон проверки, не готовый коммерческий вывод.
+
+\subsection{Продукты прогона}
+
+\ent{Query}~--- заболевание, необязательный период и необязательные уточнения когорты. Период выбирает эксперт на демонстрации.
+
+\ent{ContextPack}~--- всё, что уходит в модель: отобранные карточки, кандидаты после схлопывания алиасов, связанные записи, справочный контекст РФ, явные пробелы. У каждого фрагмента есть источник и дата.
+
+\ent{Dossier}~--- досье одного кандидата на одну когорту. Пять разделов описаны ниже. У каждой связи внутри досье есть источник и дата.
+
+\ent{ProspectivityAssessment}~--- оценка по четырём осям и следствие для приоритета.
+
+\ent{DemandModel}~--- редактируемые входы и ссылка на формулу. Числа результата не вводятся руками и не приходят из модели.
+
+\ent{Scenario}~--- позитивный, нейтральный или негативный. В кейсе это высокий, базовый и низкий контур. Меняются цена, доля назначений и год выхода. Год выхода не умножает цену: он определяет, попадает ли запуск в горизонт и какая часть года берётся в расчёт.
+
+\ent{Recommendation}~--- действие, главное основание, основной риск и условие пересмотра. Условие хранится и текстом, и как проверяемый порог по цене, доле, году запуска, правам или клинической неопределённости.
+
+\ent{Gap}~--- нет данных, противоречие или недоступный источник.
+
+\ent{Assumption}~--- расчётное допущение: значение, единица, кто его задал, что пересчитать при изменении.
+
+\ent{Report}~--- Markdown-отчёт прогона: выпуск, досье, лог рассуждений, расчёт, источники, статус. Незавершённый прогон тоже пишется, со статусом ошибки, без выдуманного хвоста.
+
+\section{Как связать данные в досье}
+
+Перед тем как считать запись новым сигналом, система отвечает на три вопроса кейса.
+
+\begin{enumerate}
+  \item \textbf{Исследование.} Это повтор одной записи или второе исследование той же молекулы?
+  \item \textbf{Пациенты.} Для какой группы получен результат и какие альтернативы доступны ей в России?
+  \item \textbf{Возможность.} Кому принадлежат права, какая нужна технология и когда возможен запуск?
+\end{enumerate}
+
+Связывание идёт от записи к кандидату, от кандидата к когорте, от когорты к схеме и доказательствам, и только потом к продуктовой гипотезе. Пробел на любом шаге остаётся в досье. Он не заполняется соседней записью без пометки.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=3.6mm and 5mm]
+  \node[wide] (rec) {SourceRecord: США, Япония или Китай};
+  \node[decision, below=of rec] (kind) {Повтор записи или другое исследование той же молекулы?};
+  \node[branch, right=7mm of kind] (drop) {Повтор: не новый сигнал, ссылка на известную запись};
+  \node[wide, below=of kind] (cand) {Candidate: молекула или клеточный продукт};
+  \node[wide, below=of cand] (cohort) {Cohort: состояние, критерии включения, рекомендации и инструкция РФ};
+  \node[branch, right=5mm of cohort] (alt) {Альтернативы, доступные этой когорте в РФ};
+  \node[wide, below=of cohort] (reg) {Схема применения и препарат сравнения};
+  \node[wide, below=of reg] (ev) {Результаты исследований и материалы регуляторов};
+  \node[decision, below=of ev] (comp) {Популяция, дизайн, точки и сроки сопоставимы?};
+  \node[branch, right=7mm of comp] (lim) {Нет или неизвестно: сравнение с ограничением};
+  \node[wide, below=of comp] (dir) {Да: прямое сравнение};
+  \node[wide, below=of dir] (rights) {Права, технология, срок запуска};
+  \node[wide, below=of rights] (hypo) {Продуктовая гипотеза};
+  \node[wide, below=of hypo, fill=fillC] (gap) {Gap и Assumption на каждом шаге};
+  \node[outbox, below=of gap] (dos) {Dossier. У каждой связи источник и дата};
+
+  \draw[arr] (rec) -- (kind);
+  \draw[arr] (kind) -- (cand);
+  \draw[arr] (kind.east) -- (drop.west);
+  \draw[arr] (drop.south) -- (drop.south |- cand.east) -- (cand.east);
+  \draw[arr] (cand) -- (cohort);
+  \draw[arr] (cohort.east) -- (alt.west);
+  \draw[arr] (alt.south) -- (alt.south |- reg.east) -- (reg.east);
+  \draw[arr] (cohort) -- (reg);
+  \draw[arr] (reg) -- (ev);
+  \draw[arr] (ev) -- (comp);
+  \draw[arr] (comp) -- (dir);
+  \draw[arr] (comp.east) -- (lim.west);
+  \draw[arr] (lim.south) -- (lim.south |- dir.east) -- (dir.east);
+  \draw[arr] (dir) -- (rights);
+  \draw[arr] (rights) -- (hypo);
+  \draw[arr] (hypo) -- (gap);
+  \draw[arr] (gap) -- (dos);
+\end{tikzpicture}
+\caption{Сборка досье. Боковые ветки возвращаются в основной ствол и не создают второго кандидата. Повтор записи остаётся ссылкой, а не новым сигналом.}
+\label{fig:dossier}
+\end{figure}
+
+Пять разделов досье~--- не свободный текст, а сборка из сущностей.
+
+\begin{table}[htbp]
+\centering
+\caption{Пять разделов досье и то, без чего раздел не считается собранным.}
+\label{tab:dossier}
+\begin{tabularx}{\textwidth}{@{}P{3.35cm} Y Y@{}}
+\toprule
+\textbf{Раздел досье} & \textbf{Откуда берётся} & \textbf{Что обязано быть на выходе} \\
+\midrule
+Когорта пациентов &
+\ent{Guideline}, \ent{PopulationStat}, критерии включения \ent{Trial}. &
+Состояние, линия, анамнез, биомаркеры. Для РПЖ~--- стадия, метастазы, гормональная чувствительность, статус BRCA, если он в критериях. \\
+Препарат и схема &
+\ent{Trial}, \ent{RegistrationEvent}, инструкции, портфели конкурентов. &
+Как применяют кандидата в этой когорте и с какой альтернативой его сравнивают. \\
+Клинические доказательства &
+Результаты исследований и материалы регуляторов. &
+Эффект и безопасность. Отдельная пометка, сопоставимы ли группы, конечные точки и сроки наблюдения. \\
+Годовая потребность в РФ &
+\ent{Cohort}, доступ, доля назначений, длительность, доза, упаковка, чистая цена. &
+Новые и продолжающие пациенты. Итог за год~--- упаковки и достижимая выручка. Числа только из калькулятора. \\
+Продуктовая гипотеза &
+\ent{PatentRight}, технология, затраты, срок запуска. &
+Разработка, лицензия или производство. Что может изменить решение. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Модель на этом шаге делает качественную работу: выбирает, какие записи относятся к какой когорте, отмечает сопоставимость, формулирует пробелы. Она не создаёт численность когорты, если в контексте нет \ent{PopulationStat} или явного допущения.
+
+Что радар должен уметь показать в выпуске, помимо досье:
+
+\begin{table}[htbp]
+\centering
+\caption{События выпуска, которые меняют приоритет.}
+\label{tab:release}
+\begin{tabularx}{\textwidth}{@{}P{3.1cm} Y@{}}
+\toprule
+\textbf{Раздел выпуска} & \textbf{События} \\
+\midrule
+I фаза & Новый протокол, начало набора, первые данные у людей. \\
+II фаза & Старт в целевой группе, промежуточные или итоговые результаты. \\
+Регистрация & Подача или принятие заявки, одобрение, новое показание, отказ или отзыв. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Совмещённые фазы сохраняются как в источнике. Результат III~фазы, если он появился у уже найденного кандидата, входит в досье и может изменить приоритет. Отрицательный результат не выкидывается из выпуска.
+
+\section{Как оценивать перспективность}
+
+Перспективность~--- не один балл «хороший препарат». Это четыре оси. Слабое место на любой оси может перевести рекомендацию в наблюдение, даже если клинический сигнал сильный.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm and 3.5mm]
+  \node[box, text width=3.35cm] (clin) {Клинические данные};
+  \node[box, text width=3.35cm, right=of clin] (riv) {Конкуренты на той же линии};
+  \node[box, text width=3.35cm, right=of riv] (ru) {Российская практика};
+  \node[box, text width=3.35cm, right=of ru] (co) {Возможности компании};
+  \node[box, fill=fillD, text width=14.55cm, below=9mm of clin.west, anchor=north west] (neg) {Отрицательный результат, остановка, отказ или отзыв};
+  \node[box, fill=fillB, text width=3.35cm, below=16mm of neg.south west, anchor=north west] (ass) {Оценка перспективности};
+  \node[box, text width=3.35cm, right=of ass] (pri) {Приоритет};
+  \node[box, text width=3.35cm, right=of pri] (rec) {Рекомендация};
+  \node[box, fill=fillC, text width=3.35cm, right=of rec] (trig) {Условие пересмотра};
+
+  \draw[arr] (clin.south) -- (clin.south |- neg.north);
+  \draw[arr] (riv.south) -- (riv.south |- neg.north);
+  \draw[arr] (ru.south) -- (ru.south |- neg.north);
+  \draw[arr] (co.south) -- (co.south |- neg.north);
+  \draw[arr] (neg.south -| ass.north) -- (ass.north);
+  \draw[arr] (ass) -- (pri);
+  \draw[arr] (pri) -- (rec);
+  \draw[arr] (rec) -- (trig);
+\end{tikzpicture}
+\caption{Четыре оси не складываются в непрозрачный рейтинг. Отрицательное событие остаётся входом оценки, а не сноской.}
+\label{fig:score}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Четыре оси перспективности и достаточный уровень проработки для прототипа.}
+\label{tab:axes}
+\begin{tabularx}{\textwidth}{@{}P{3.35cm} Y Y@{}}
+\toprule
+\textbf{Ось} & \textbf{Вопрос} & \textbf{Что достаточно для прототипа} \\
+\midrule
+Клинические данные &
+Какой эффект наблюдали и насколько он убедителен? &
+Дизайн, размер группы, конечные точки, безопасность, срок наблюдения. Если результата ещё нет, ось явно пустая, а не нулевая. \\
+Конкуренты &
+Что доступно или разрабатывается для тех же пациентов на той же линии? &
+Альтернативы из той же когорты. Сравнение разных популяций помечено ограничением. \\
+Российская практика &
+Что зарегистрировано, сколько стоит курс, есть ли финансирование? &
+ГРЛС и инструкции для регистрации и показания. Закупки или сценарий цены для курса. Пробел финансирования не прячется. \\
+Возможности компании &
+Кому принадлежат права, подходит ли технология, когда запуск, каких данных не хватает? &
+\ent{PatentRight} или явный пробел. Технология и срок~--- допущения, если факта нет. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Сопоставимость исследований зависит от популяции, дизайна и измеряемого исхода. Прямое рандомизированное сравнение отмечается отдельно. Разные популяции не усредняются в один эффект.
+
+Оси не складываются в непрозрачный рейтинг. В досье видно, какая ось удержала приоритет и какая его ограничила. Отрицательный результат или остановка исследования понижают приоритет и остаются в тексте выпуска: эксперт должен видеть, почему кандидат не поднялся.
+
+Выход оси~--- не рекомендация сама по себе. Рекомендация собирается после расчёта спроса. Сильный клинический сигнал при неясных правах или недостижимом сроке запуска даёт «наблюдать», а не «брать в разработку».
+
+Для каждого действия компания должна увидеть обоснование, которое кейс требует явно.
+
+\begin{table}[htbp]
+\centering
+\caption{Что продуктовая гипотеза обязана обосновать.}
+\label{tab:actions}
+\begin{tabularx}{\textwidth}{@{}P{4.3cm} Y@{}}
+\toprule
+\textbf{Действие} & \textbf{Что обосновать} \\
+\midrule
+Собственная разработка &
+Какой продукт создать или улучшить, какие исследования, права и технологии нужны. \\
+Лицензирование &
+Кто распоряжается правами, какая территория и продукт интересны, что выяснить на переговорах. \\
+Производство &
+Субстанция или готовый препарат, возможный заказчик, перенос технологии, требования к площадке и правам. \\
+Наблюдать или снизить приоритет &
+Почему не брать в работу сейчас и какое событие вернёт кандидата в разбор. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent У рекомендации четыре поля, и все четыре попадают в отчёт: действие, главное основание, основной риск, условие пересмотра.
+
+\section{Как оценить потребность и выручку}
+
+Калькулятор~--- отдельный контур. Модель предлагает, какие входы применимы к когорте, и помечает каждое значение как наблюдение или допущение. Подстановку в формулу делает движок. Эксперт может изменить цену, долю назначений или год запуска и получить тот же результат, что получит повторный запуск.
+
+Учебная цепочка из кейса, все значения условные.
+
+\begin{table}[htbp]
+\centering
+\caption{Учебный расчёт. Проверка: \(1\,000 \times 0{,}60 \times 0{,}20 = 120\); \(120 \times 6 = 720\); \(720 \times 40\,000 = 28\,800\,000\).}
+\label{tab:formula}
+\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+\toprule
+\textbf{Шаг} & \textbf{Формула} & \textbf{Пример} \\
+\midrule
+Получат препарат &
+подходящие \(\times\) доступ \(\times\) доля назначений &
+\(1\,000 \times 0{,}60 \times 0{,}20 = 120\) \\
+Упаковки за год &
+получатели \(\times\) месяцы \(\times\) упаковок в месяц &
+\(120 \times 6 \times 1 = 720\) \\
+Выручка компании &
+упаковки \(\times\) чистая цена &
+720 \(\times\) 40\,000 руб. \(=\) 28,8 млн руб. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \node[box, text width=3.6cm] (elig) at (0,0) {Подходящие пациенты};
+  \node[box, text width=3.6cm] (acc) at (4.5,0) {Доступ к терапии};
+  \node[box, text width=3.6cm] (share) at (9.0,0) {Доля назначений};
+  \node[decision, text width=4.6cm] (start) at (4.5,-1.55) {Получат препарат};
+  \node[box, text width=4.2cm] (newp) at (0.2,-3.15) {Новые пациенты по месяцам};
+  \node[box, text width=4.4cm] (cont) at (8.8,-3.15) {Продолжающие, без второго старта};
+  \node[box, text width=3.2cm] (price) at (0.2,-4.85) {Чистая цена};
+  \node[box, text width=3.5cm] (pack) at (4.5,-4.85) {Упаковки за год};
+  \node[box, text width=3.8cm] (year) at (8.9,-4.85) {Год выхода: часть года};
+  \node[outbox, text width=4.8cm] (rev) at (4.5,-6.45) {Выручка компании};
+  \node[box, fill=fillD, text width=3.3cm] (neg) at (0.5,-8.05) {Негативный};
+  \node[box, fill=fillB, text width=3.3cm] (neu) at (4.5,-8.05) {Нейтральный};
+  \node[box, fill=fillC, text width=3.3cm] (pos) at (8.5,-8.05) {Позитивный};
+  \node[decision, text width=5.2cm] (trig) at (4.5,-9.65) {Порог пересмотра пройден?};
+  \node[branch, text width=4.1cm] (same) at (1.3,-11.2) {Действие сохраняется};
+  \node[branch, text width=4.1cm] (change) at (7.7,-11.2) {Действие меняется};
+  \draw[arr] (elig.south) -- (start.north west);
+  \draw[arr] (acc.south) -- (start.north);
+  \draw[arr] (share.south) -- (start.north east);
+  \draw[arr] (start.south west) -- (newp.north);
+  \draw[arr] (start.south east) -- (cont.north);
+  \draw[arr] (newp.south) -- (pack.north west);
+  \draw[arr] (cont.south) -- (pack.north east);
+  \draw[arr] (price.south) -- (rev.north west);
+  \draw[arr] (pack.south) -- (rev.north);
+  \draw[arr] (year.south) -- (rev.north east);
+  \draw[arr] (rev.south west) -- (neg.north);
+  \draw[arr] (rev.south) -- (neu.north);
+  \draw[arr] (rev.south east) -- (pos.north);
+  \draw[arr] (neg.south) -- (trig.north west);
+  \draw[arr] (neu.south) -- (trig.north);
+  \draw[arr] (pos.south) -- (trig.north east);
+  \draw[arr] (trig.south west) -- node[font=\sffamily\scriptsize, text=muted, left] {нет} (same.north);
+  \draw[arr] (trig.south east) -- node[font=\sffamily\scriptsize, text=muted, right] {да} (change.north);
+\end{tikzpicture}
+\caption{Потребность и три сценария. Три верхних входа перемножаются в «Получат препарат». Год выхода не множитель цены: он задаёт, какая часть года попадает в горизонт.}
+\label{fig:demand}
+\end{figure}
+
+Три сценария отличаются не рассказом модели, а тремя наборами входов.
+
+\begin{table}[htbp]
+\centering
+\caption{Что меняется между сценариями. Базовая цена берётся из источника или из явного допущения.}
+\label{tab:scenarios}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm} Y Y Y@{}}
+\toprule
+\textbf{Вход} & \textbf{Негативный} & \textbf{Нейтральный} & \textbf{Позитивный} \\
+\midrule
+Чистая цена & Ниже базовой & Базовая & Выше базовой \\
+Доля назначений & Ниже базовой & Базовая & Выше базовой \\
+Год выхода & Позже & Базовый & Раньше \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Год выхода меняет две вещи: попадает ли запуск в выбранный горизонт и сколько месяцев этого года считать. Он не является множителем цены. Пациент, начавший лечение в июле, в бюджете текущего года даёт расходы только с июля по декабрь.
+
+Два правила, без которых формула врёт.
+
+\begin{itemize}
+  \item Новые и продолжающие не смешиваются. Продолжающий не считается вторым стартом.
+  \item Пересечение когорт не складывается. Если человек входит в две подгруппы, спрос считается по объединению или по непересекающимся долям, не по сумме долей.
+\end{itemize}
+
+Выручка компании и затраты плательщика~--- разные величины. В выручку компании идёт объём её продукта на чистую цену. Введение, мониторинг и прочие статьи плательщика в эту выручку не подмешиваются. Для гипотезы производства отдельно можно показать массу субстанции и цену единицы массы. Это другой выход того же досье, не замена упаковок.
+
+Прототип показывает одну подробную годовую цепочку, как в учебном примере, и сразу хранит входы так, чтобы помесячный режим не был другой системой. Помесячный режим того же движка:
+
+\begin{tcolorbox}
+\small\sffamily
+пациенты на цикле \(k\) = число начавших \(\times\) доля продолжающих на начало цикла \(k\)\\[0.25em]
+упаковки = сумма по месяцам (пациенты на лечении \(\times\) упаковок на пациента в месяц)\\[0.25em]
+выручка = упаковки \(\times\) чистая цена
+\end{tcolorbox}
+
+Кривая выживаемости без прогрессирования сама по себе не равна доле оставшихся на терапии: отмена бывает и без прогрессирования. Если в прототипе используется медиана длительности вместо помесячных долей, это помечается как допущение.
+
+Каждый вход расчёта в отчёте несёт источник или пометку «допущение», единицу и дату. Изменение одного входа воспроизводит итог без нового поиска.
+
+\section{Контракт модели}
+
+Модель поддерживает структурированный JSON на вход и на выход. Промпты здесь не фиксируются. Фиксируются роли двух вызовов и запрет подменять калькулятор.
+
+Первый вызов получает \ent{ContextPack} и возвращает разбор:
+
+\begin{itemize}
+  \item какая карточка методологии применена и почему;
+  \item какие кандидаты относятся к запросу после учёта алиасов;
+  \item когорта и ограничения сопоставимости;
+  \item четыре оси перспективности с опорой на фрагменты контекста;
+  \item пробелы: нет данных, противоречие, источник недоступен;
+  \item предложенные допущения типизированными полями, а не абзацем;
+  \item ссылки на входы калькулятора, без итоговых упаковок и выручки.
+\end{itemize}
+
+Второй вызов получает уже посчитанные сценарии и возвращает рекомендацию:
+
+\begin{itemize}
+  \item действие из допустимого списка;
+  \item главное основание со ссылкой на ось и на идентификатор расчёта;
+  \item основной риск;
+  \item условие пересмотра текстом и структурированным порогом;
+  \item комментарий к позитивному, нейтральному и негативному сценариям, не меняющий чисел.
+\end{itemize}
+
+Если формулировка второго вызова расходится с порогом калькулятора, в отчёт пишется противоречие, а действие берётся из калькулятора.
+
+Рассуждения первого и второго вызова стримятся в Web UI. В Markdown они попадают целиком, рядом с итогом, а не вместо источников.
+
+\section{Что видит эксперт}
+
+На демонстрации три хода, и архитектура их не смешивает.
+
+\begin{enumerate}
+  \item \textbf{Запуск поиска.} Эксперт выбирает период. Выпуск показывает события, которые изменили приоритет, и не раздувает список повторами.
+  \item \textbf{Два-три досье.} По каждому~--- брать в работу или наблюдать. У одного~--- подробный расчёт по России с источниками и допущениями.
+  \item \textbf{Пересчёт.} Меняется цена, доля назначений или год запуска. Вывод меняется только если сработало условие пересмотра. Шаг объясним без повторного чтения реестра.
+\end{enumerate}
+
+После прогона остаётся отчёт: запрос и даты срезов, найденные карточки и вошедшие записи, досье с пятью разделами, лог рассуждений, формула со входами и тремя сценариями, порог, пробелы, допущения и статус прогона.
+
+\section{Объём прототипа и целевой контур}
+
+Прототип на две недели не обязан быть целевой системой. Он проходит тот же поток на узком объёме.
+
+\begin{table}[htbp]
+\centering
+\caption{Объём прототипа и соответствующие сущности.}
+\label{tab:scope}
+\begin{tabularx}{\textwidth}{@{}Y Y@{}}
+\toprule
+\textbf{Объём прототипа} & \textbf{Сущности} \\
+\midrule
+2 датированных среза &
+Два \ent{Snapshot} по США, Японии и Китаю. \\
+3--5 кандидатов в выпуске, если событий хватает &
+\ent{Candidate} после схлопывания \ent{AliasLink}. \\
+2--3 досье &
+\ent{Dossier} с пятью разделами, пробелами и источниками. \\
+1 подробный расчёт &
+Один \ent{DemandModel} с тремя \ent{Scenario}. \\
+Повторный запуск &
+Тот же калькулятор на изменённых входах. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+В прототипе заранее загружены карточки под учебный контур и срезы демонстрации. Целевой контур шире, но схема та же: больше заболеваний и срезов, помесячная модель вместо одной годовой цепочки, живое пополнение справочников РФ. Разрешение алиасов там может стать отдельным шагом. В прототипе оно предрассчитано, чтобы повтор не зависел от ответа модели.
+
+\section{Что документ не фиксирует}
+
+Не выбраны вендор индекса, модель, формат хранения и каркас интерфейса. Не расписаны промпты и не задана физическая схема данных. Зафиксировано другое: какие сущности существуют, кто чем владеет, в каком порядке они встречаются на запросе и где проходит граница между суждением модели и проверяемым расчётом.
+
+\end{document}

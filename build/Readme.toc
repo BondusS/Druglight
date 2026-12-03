@@ -1,0 +1,18 @@
+\babel@toc {russian}{}\relax 
+\contentsline {section}{\numberline {1}Назначение}{1}{section.1}%
+\contentsline {section}{\numberline {2}Границы}{2}{section.2}%
+\contentsline {section}{\numberline {3}Принципы}{2}{section.3}%
+\contentsline {section}{\numberline {4}Как устроено решение}{2}{section.4}%
+\contentsline {section}{\numberline {5}Компоненты}{5}{section.5}%
+\contentsline {section}{\numberline {6}Главные сущности}{5}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Каталог и когорта}{6}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Сигналы поиска}{7}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}То, что ищет рекомендатель}{8}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Продукты прогона}{8}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Как связать данные в досье}{8}{section.7}%
+\contentsline {section}{\numberline {8}Как оценивать перспективность}{10}{section.8}%
+\contentsline {section}{\numberline {9}Как оценить потребность и выручку}{12}{section.9}%
+\contentsline {section}{\numberline {10}Контракт модели}{14}{section.10}%
+\contentsline {section}{\numberline {11}Что видит эксперт}{15}{section.11}%
+\contentsline {section}{\numberline {12}Объём прототипа и целевой контур}{15}{section.12}%
+\contentsline {section}{\numberline {13}Что документ не фиксирует}{15}{section.13}%
