@@ -55,7 +55,7 @@ def catalog_path() -> Path:
     if matches:
         return matches[0]
     raise FileNotFoundError(
-        "Не найден файл каталога БИОСБОРКА. Положите «Базы данных_БИОСБОРКА.xlsx» в корень проекта "
+        "Файл источников БИОСБОРКА не лежит в корне проекта. Положите «Базы данных_БИОСБОРКА.xlsx» "
         "или задайте DRUGLIGHT_CATALOG_PATH."
     )
 

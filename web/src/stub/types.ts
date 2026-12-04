@@ -63,12 +63,6 @@ export type Candidate = {
   dossier: DossierCopy;
 };
 
-export type Period = {
-  id: string;
-  label: string;
-  range: string;
-};
-
 export type ScenarioBundle = {
   id: "prostate" | "generic";
   disease: string;

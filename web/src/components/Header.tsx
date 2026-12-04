@@ -25,10 +25,6 @@ export function Header({ phase, navOpen, onToggleNav }: HeaderProps) {
           <p>радар молекул</p>
         </div>
       </div>
-      <div className="snapshot-row" aria-label="Учебные срезы">
-        <span>срез A · 21.11.2025</span>
-        <span>срез B · 21.11.2026</span>
-      </div>
       <div className="top-actions">
         <span className={`phase-pill is-${phase}`}>{PHASE_LABEL[phase]}</span>
         <button

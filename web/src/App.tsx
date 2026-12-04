@@ -4,7 +4,6 @@ import { SearchBar } from "./components/SearchBar";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { Transcript } from "./components/Transcript";
 import { scenariosOf, type DemandInputs } from "./stub/calc";
-import { periodById } from "./stub/periods";
 import { decide } from "./stub/recommend";
 import { buildReport, downloadMarkdown, reportFilename } from "./stub/report";
 import { useRun } from "./state/run";
@@ -14,7 +13,6 @@ export function App() {
   const { settings, patch, label } = useSettings();
   const run = useRun();
   const [disease, setDisease] = useState("");
-  const [periodId, setPeriodId] = useState("a-b");
   const [hint, setHint] = useState("");
   const [navOpen, setNavOpen] = useState(() => !window.matchMedia("(max-width: 960px)").matches);
 
@@ -54,14 +52,13 @@ export function App() {
       return;
     }
     setHint("");
-    void run.search(disease, periodId, settings);
+    void run.search(disease, settings);
   }
 
   function onDownload() {
     if (!selected || !demand || !decision) return;
     const markdown = buildReport({
       disease: run.disease,
-      period: periodById(run.periodId),
       candidate: selected,
       modelLabel: label,
       instructions: settings.instructions,
@@ -84,13 +81,11 @@ export function App() {
         <main>
           <SearchBar
             disease={disease}
-            periodId={periodId}
             hint={hint}
             onDisease={(value) => {
               setDisease(value);
               if (hint) setHint("");
             }}
-            onPeriod={setPeriodId}
             onSearch={onSearch}
           />
           <Transcript

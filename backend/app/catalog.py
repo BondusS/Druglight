@@ -379,7 +379,7 @@ def _assign_ids(rows: list[SourceRow]) -> None:
 def load_catalog(path: Path | None = None) -> Catalog:
     source = path or catalog_path()
     if not source.is_file():
-        raise FileNotFoundError(f"Файл каталога не найден: {source}")
+        raise FileNotFoundError(f"Файл источников БИОСБОРКА не найден: {source}")
     with zipfile.ZipFile(source) as book:
         strings = _shared_strings(book)
         sheet1 = _sheet_grid(book, "sheet1.xml", strings)
@@ -400,7 +400,7 @@ def context_for_query(catalog: Catalog, query: str, budget: int = 28000) -> tupl
     if len(blob) <= budget:
         return (
             rows,
-            "Таблица каталога короткая, ключевой предфильтр её не режет. Строки и кандидатов выбирает модель.",
+            "Таблица источников короткая, ключевой предфильтр её не режет. Источники и кандидатов выбирает модель.",
         )
     tokens = [token for token in TOKEN_RE.findall(norm(query)) if token not in STOP]
 

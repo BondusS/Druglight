@@ -6,7 +6,6 @@ import type { Settings } from "./settings";
 export type RunState = {
   phase: Phase;
   disease: string;
-  periodId: string;
   items: TranscriptItem[];
   candidates: Candidate[];
   selectedId: string | null;
@@ -19,7 +18,6 @@ const emptySliders: SliderState = { price: 40_000, share: 0.2, launchYear: 2026 
 const initial: RunState = {
   phase: "idle",
   disease: "",
-  periodId: "a-b",
   items: [],
   candidates: [],
   selectedId: null,
@@ -138,14 +136,13 @@ export function useRun() {
   }, []);
 
   const search = useCallback(
-    async (disease: string, periodId: string, settings: Settings) => {
+    async (disease: string, settings: Settings) => {
       const trimmed = disease.trim();
       if (!trimmed) return;
       const { controller, gen } = arm();
       setState({
         phase: "searching",
         disease: trimmed,
-        periodId,
         items: [],
         candidates: [],
         selectedId: null,
@@ -160,7 +157,7 @@ export function useRun() {
       try {
         await consumeSse(
           "/api/search",
-          { disease: trimmed, period_id: periodId, ...llmBody(settings) },
+          { disease: trimmed, ...llmBody(settings) },
           controller.signal,
           (event, data) => {
             if (gen !== generation.current) return;
@@ -234,7 +231,6 @@ export function useRun() {
           "/api/analyze",
           {
             disease: current.disease,
-            period_id: current.periodId,
             candidate,
             ...llmBody(settings),
           },

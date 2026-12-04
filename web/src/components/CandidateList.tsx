@@ -12,10 +12,10 @@ export function CandidateList({ candidates, selectedId, onSelect }: CandidateLis
     <section className="release" aria-label="Выпуск кандидатов">
       <header className="release-head">
         <h2>Топ-5</h2>
-        <p>Ранг поставила модель по каталогу БИОСБОРКА. Повтор имени не занял отдельное место.</p>
+        <p>Ранг поставила модель: БИОСБОРКА задаёт, где искать, имя кандидата — из знания модели. Повтор имени не занял отдельное место.</p>
       </header>
       {candidates.length === 0 ? (
-        <p className="quiet">Модель не выбрала кандидатов. В рассуждении выше видно, какие строки каталога она сочла релевантными.</p>
+        <p className="quiet">Модель не выбрала кандидатов. В рассуждении выше видно, какие источники она сочла релевантными.</p>
       ) : null}
       <div className="release-list">
         {candidates.map((candidate) => (

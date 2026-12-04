@@ -1,8 +1,7 @@
 import { HORIZON_YEAR, THRESHOLD_REVENUE, THRESHOLD_YEAR, formulaLines, scenariosOf, type DemandInputs } from "./calc";
 import { formatPct, formatRub, slug, todayStamp } from "./format";
-import { SNAPSHOTS } from "./periods";
 import { ACTION_LABEL, type Decision } from "./recommend";
-import type { Candidate, Period, SliderState, TranscriptItem } from "./types";
+import type { Candidate, SliderState, TranscriptItem } from "./types";
 
 function quote(text: string): string {
   return text
@@ -21,7 +20,6 @@ function sourceLine(candidate: Candidate): string[] {
 
 export function buildReport(input: {
   disease: string;
-  period: Period;
   candidate: Candidate;
   modelLabel: string;
   instructions: string;
@@ -83,8 +81,6 @@ export function buildReport(input: {
     "Статус: завершён. Учебный контур, запрос в модель не отправлялся.",
     "",
     `- Заболевание: ${input.disease}`,
-    `- Период: ${input.period.label}, ${input.period.range}`,
-    `- Срезы: ${SNAPSHOTS.a} и ${SNAPSHOTS.b}`,
     `- Кандидат: ${input.candidate.name}${input.candidate.code ? ` (${input.candidate.code})` : ""}`,
     `- Модель, указанная в пульте: ${input.modelLabel}`,
     "",

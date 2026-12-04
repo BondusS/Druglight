@@ -27,10 +27,6 @@ AXIS_TITLES = [
     "Российская практика",
     "Возможности компании",
 ]
-CATALOG_GAP = (
-    "В файле БИОСБОРКА нет строки этого кандидата: каталог описывает реестры, а не испытание. "
-    "Номер реестра и дата события из файла не берутся."
-)
 REVISION = (
     "Если выручка нейтрального сценария ниже 15 млн ₽ или год выхода позже 2027, "
     "разработка, лицензия или производство становятся «наблюдать». Порог считает калькулятор."
@@ -134,7 +130,7 @@ def empty_dossier() -> dict[str, Any]:
     return {
         "cohort": "Досье соберётся после выбора карточки.",
         "regimen": "Схема ещё не разобрана.",
-        "evidence": "В каталоге БИОСБОРКА нет строки испытания, поэтому эффекта здесь нет.",
+        "evidence": "Эффект и номера исследований появятся после разбора. Идентификатор не подставляется, пока его нет в выбранном источнике.",
         "demandNote": "Входы спроса задаст разбор. Упаковки и выручку считает калькулятор.",
         "hypothesis": "Гипотеза появится после разбора.",
         "gaps": ["Разбор кандидата ещё не выполнен."],
@@ -147,8 +143,8 @@ def empty_dossier() -> dict[str, Any]:
         "patientsQuestion": "Пока не разобрано, для какой группы результат и какие альтернативы есть в РФ.",
         "rightsQuestion": "Пока не разобрано, кому принадлежат права и когда возможен запуск.",
         "baseAction": "watch",
-        "basis": "Карточка собрана моделью по каталогу источников. Рекомендация ещё не сформулирована.",
-        "risk": "Каталог не содержит строку испытания.",
+        "basis": "Карточка собрана моделью по выбранным источникам. Рекомендация ещё не сформулирована.",
+        "risk": "Эффект, права и идентификаторы ещё не разобраны.",
         "revisionText": REVISION,
     }
 
@@ -163,7 +159,7 @@ def teaching_demand(note: str) -> dict[str, Any]:
 def _source_ref(row: SourceRow) -> dict[str, str]:
     if row.urls:
         return {"kind": "link", "label": row.name, "url": row.urls[0]}
-    return {"kind": "gap", "label": row.name, "note": "В строке каталога нет прямой ссылки."}
+    return {"kind": "gap", "label": row.name, "note": "Прямой ссылки в строке источника нет."}
 
 
 def _rows_by_ids(catalog: Catalog, raw_ids: Any) -> list[SourceRow]:
@@ -216,11 +212,11 @@ def candidates_from_llm(payload: dict[str, Any], catalog: Catalog) -> tuple[list
         else:
             source = {
                 "kind": "gap",
-                "label": "Строка каталога не указана",
-                "note": gap_note or "Модель не привязала кандидата к row_id из БИОСБОРКА.",
+                "label": "Источник не указан",
+                "note": gap_note or "Модель не привязала кандидата к строке источника.",
             }
-        if gap_note:
-            extra.append({"kind": "gap", "label": "Пробел каталога", "note": gap_note})
+        if gap_note and source_rows:
+            extra.append({"kind": "gap", "label": "Что проверить", "note": gap_note})
         ident = slugify(name) or "candidate"
         base = ident
         number = 2
@@ -232,8 +228,6 @@ def candidates_from_llm(payload: dict[str, Any], catalog: Catalog) -> tuple[list
         code_text = clip_text(code, 80) if isinstance(code, str) and code.strip() else None
         badge = pick(raw, "badge", default=None)
         badge_text = clip_text(badge, 80) if isinstance(badge, str) and badge.strip() else None
-        if badge_text is None and source.get("kind") == "gap":
-            badge_text = "пробел источника"
         cards.append(
             {
                 "id": ident,
@@ -241,30 +235,35 @@ def candidates_from_llm(payload: dict[str, Any], catalog: Catalog) -> tuple[list
                 "name": name,
                 "code": code_text,
                 "modality": modality_of(pick(raw, "modality", "модальность"), name),
-                "mechanism": clip_text(pick(raw, "mechanism", "механизм", default="Механизм в каталоге не указан."), 300),
+                "mechanism": clip_text(pick(raw, "mechanism", "механизм", default="Механизм нужно уточнить по выбранному источнику."), 300),
                 "mechanismNote": clip_text(
-                    pick(raw, "mechanism_note", "mechanismNote", default="Связь механизма со строкой каталога не извлечена."),
+                    pick(
+                        raw,
+                        "mechanism_note",
+                        "mechanismNote",
+                        default="Что взято из знания модели, а что нужно сверить в источнике, модель не разделила.",
+                    ),
                     500,
                 ),
-                "phase": clip_text(pick(raw, "phase", "фаза", default="Фаза в строке каталога не привязана к молекуле."), 180),
+                "phase": clip_text(pick(raw, "phase", "фаза", default="Фазу нужно проверить в выбранном источнике."), 180),
                 "geography": clip_text(pick(raw, "geography", "география", default=source_rows[0].country if source_rows else "—"), 80),
-                "cohortLine": clip_text(pick(raw, "cohort_line", "cohortLine", default="Когорта запроса, без строки регистра."), 300),
+                "cohortLine": clip_text(pick(raw, "cohort_line", "cohortLine", default="Когорта запроса. Критерии включения нужно сверить в источнике."), 300),
                 "signal": clip_text(
                     pick(
                         raw,
                         "signal",
                         "сигнал",
-                        default="В каталоге нет события между срезами. Дельта приоритета не выдумана.",
+                        default="Приоритет задан по заболеванию и выбранному источнику.",
                     ),
                     400,
                 ),
-                "why": clip_text(pick(raw, "why", "почему", default="Модель выбрала кандидата по строкам каталога."), 500),
+                "why": clip_text(pick(raw, "why", "почему", default="Модель предложила кандидата и указала, где его искать."), 500),
                 "badge": badge_text,
                 "source": source,
                 "extraSources": extra,
                 "sourceRowIds": [row.row_id for row in source_rows],
                 "demand": teaching_demand(
-                    "Черновые входы до разбора досье. Это не наблюдение регистра: в БИОСБОРКЕ нет численности когорты."
+                    "Черновые входы до разбора досье. Это допущение, не наблюдение регистра."
                 ),
                 "dossier": empty_dossier(),
             }
@@ -278,7 +277,7 @@ def candidates_from_llm(payload: dict[str, Any], catalog: Catalog) -> tuple[list
         reason_bits.append(f"{row.name}: {clip_text(because, 140)}".strip())
     if unknown:
         reason_bits.append("Неизвестные row_id отброшены: " + ", ".join(unknown[:6]))
-    summary = " ".join(reason_bits).strip() or "Модель не назвала строки каталога."
+    summary = " ".join(reason_bits).strip() or "Модель не назвала источники."
     summary = clip_text(f"{summary} Кандидатов: {len(cards)}.", 700)
     return cards, summary
 
@@ -363,7 +362,7 @@ def dossier_from_llm(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         year = min(2030, max(2025, year))
     note = clip_text(pick(demand_raw, "eligible_note", "eligibleNote", default=""), 400)
     if "допущ" not in note.lower():
-        suffix = "Численность не взята из регистра: в каталоге БИОСБОРКА её нет, это допущение."
+        suffix = "Численность — допущение учебного контура. В выбранном источнике её нужно проверить отдельно."
         note = f"{note} {suffix}".strip()
     demand = {
         "eligible": eligible,
@@ -376,34 +375,32 @@ def dossier_from_llm(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         "eligibleNote": note,
     }
     gaps = string_list(pick(payload, "gaps", "пробелы"))
-    if not any("биосборк" in gap.lower() or "реестр" in gap.lower() for gap in gaps):
-        gaps.append(CATALOG_GAP)
     action = action_of(pick(payload, "base_action", "baseAction", "action", default="watch"))
     if action not in ACTIONS:
         action = "watch"
     dossier = {
-        "cohort": clip_text(pick(payload, "cohort", "когорта", default=""), 900) or "Когорта из каталога не извлечена.",
-        "regimen": clip_text(pick(payload, "regimen", "схема", default=""), 900) or "Схема в приложенных строках каталога не указана.",
+        "cohort": clip_text(pick(payload, "cohort", "когорта", default=""), 900) or "Когорту нужно сверить в выбранном источнике.",
+        "regimen": clip_text(pick(payload, "regimen", "схема", default=""), 900) or "Схему нужно смотреть в выбранном источнике.",
         "evidence": clip_text(pick(payload, "evidence", "доказательства", default=""), 900)
-        or "Числового эффекта в строках каталога нет. Ось пустая, не нулевая.",
+        or "Числовой эффект нужно проверить в выбранном источнике. Пустота здесь — не ноль.",
         "demandNote": clip_text(pick(payload, "demand_note", "demandNote", default=""), 700)
         or "Годовой объём ниже задан как допущение. Упаковки и выручку считает калькулятор.",
-        "hypothesis": clip_text(pick(payload, "hypothesis", "гипотеза", default=""), 900) or "Наблюдать, пока нет строки испытания и прав.",
+        "hypothesis": clip_text(pick(payload, "hypothesis", "гипотеза", default=""), 900) or "Наблюдать, пока эффект и права не проверены в источнике.",
         "gaps": gaps[:8],
-        "assumptions": assumptions[:8] or ["Входы спроса — допущение: каталог не содержит численность когорты."],
+        "assumptions": assumptions[:8] or ["Входы спроса — допущение учебного контура. Численность нужно сверить отдельно."],
         "axes": _align_axes(pick(payload, "axes", "оси", default=[])),
         "aliasNote": clip_text(pick(payload, "alias_note", "aliasNote", default=""), 400)
-        or "В каталоге нет второго имени этого кандидата.",
+        or "Второе имя в строке источника не приведено. Известный алиас — один кандидат.",
         "studyQuestion": clip_text(pick(payload, "study_question", "studyQuestion", default=""), 500)
-        or "Неизвестно, повтор это записи или другое исследование: строки испытания в каталоге нет.",
+        or "Повтор записи или другое исследование различают по номеру в выбранном источнике.",
         "patientsQuestion": clip_text(pick(payload, "patients_question", "patientsQuestion", default=""), 500)
-        or "Группа и альтернативы в РФ из приложенных строк каталога не следуют.",
+        or "Группу и альтернативы в РФ нужно сверять в источнике и в практике РФ.",
         "rightsQuestion": clip_text(pick(payload, "rights_question", "rightsQuestion", default=""), 500)
-        or "Правообладатель, территория и срок запуска в каталоге не указаны. Это пробел.",
+        or "Правообладателя, территорию и срок запуска нужно выяснить. В ответ их не подставляют.",
         "baseAction": action,
         "basis": clip_text(pick(payload, "basis", "основание", default=""), 700)
-        or "Основание опирается на роль выбранных строк каталога, не на выдуманный номер реестра.",
-        "risk": clip_text(pick(payload, "risk", "риск", default=""), 500) or "Имя и эффект могут быть знанием модели, а не записью файла.",
+        or "Основание опирается на роль выбранного источника, не на выдуманный номер реестра.",
+        "risk": clip_text(pick(payload, "risk", "риск", default=""), 500) or "Идентификатор, численность и права выбранным источником не подтверждены.",
         "revisionText": clip_text(pick(payload, "revision_text", "revisionText", default=""), 500) or REVISION,
     }
     return dossier, demand

@@ -32,7 +32,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logging.basicConfig(level=logging.INFO)
     catalog = load_catalog()
     _app.state.catalog = catalog
-    log.info("каталог БИОСБОРКА: %s строк из %s", len(catalog.rows), catalog.path.name)
+    log.info("источники БИОСБОРКА: %s строк из %s", len(catalog.rows), catalog.path.name)
     yield
 
 
@@ -47,7 +47,6 @@ app.add_middleware(
 
 class SearchIn(BaseModel):
     disease: str
-    period_id: str = "a-b"
     endpoint: str = ""
     model: str = "Grok"
     custom_model: str = ""
@@ -143,7 +142,7 @@ async def _search(body: SearchIn, catalog: Catalog) -> AsyncIterator[str]:
             "result": "",
         },
     )
-    messages = search_messages(catalog, rows, disease, body.period_id, body.instructions)
+    messages = search_messages(catalog, rows, disease, body.instructions)
     chunks: list[str] = []
     try:
         async for token in stream_chat(llm, messages, max_tokens=2800):
@@ -214,10 +213,10 @@ async def _analyze(body: AnalyzeIn, catalog: Catalog) -> AsyncIterator[str]:
             "id": "assemble-context",
             "act": 2,
             "name": "assemble_context",
-            "detail": "карточка, строки каталога, схема JSON",
+            "detail": "карточка, строки источников, схема JSON",
             "status": "done",
             "result": (
-                f"В промпт вошли карточка «{name}», строк каталога: {len(rows)}, "
+                f"В промпт вошли карточка «{name}», строк источников: {len(rows)}, "
                 "схема досье и два примера JSON. Упаковки и выручку считает калькулятор, не модель."
             ),
         },
@@ -242,7 +241,6 @@ async def _analyze(body: AnalyzeIn, catalog: Catalog) -> AsyncIterator[str]:
         catalog,
         rows,
         body.disease,
-        body.period_id,
         body.instructions,
         card_for_prompt(candidate),
     )
