@@ -1,0 +1,47 @@
+# Интерфейс: http://127.0.0.1:8080
+# Ключ и адрес модели — из окружения или из .env в корне (файл в .gitignore).
+# В образ и в этот файл секреты не записываются.
+
+name: druglight
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DRUGLIGHT_CATALOG_PATH: /data/Базы данных_БИОСБОРКА.xlsx
+      DRUGLIGHT_API_BASE: ${DRUGLIGHT_API_BASE:-}
+      DRUGLIGHT_API_KEY: ${DRUGLIGHT_API_KEY:-}
+      DRUGLIGHT_MODEL: ${DRUGLIGHT_MODEL:-}
+      DRUGLIGHT_LOCAL_MODEL: ${DRUGLIGHT_LOCAL_MODEL:-}
+    # Порт 8000 на хост не публикуем: страница ходит в /api через nginx.
+    # Для прямой отладки, если порт свободен: ports: ["8000:8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
