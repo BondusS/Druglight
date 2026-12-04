@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +26,11 @@ def load_local_env() -> None:
 
 
 load_local_env()
+
+log = logging.getLogger("druglight")
+
+# Только петлевые адреса. Публичный хост не подменяется.
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 PRESET_MODELS = {
     "gpt-4.1": "gpt-4.1",
@@ -60,14 +67,49 @@ def catalog_path() -> Path:
     )
 
 
+def running_in_docker() -> bool:
+    flag = os.getenv("DRUGLIGHT_IN_DOCKER", "").strip().lower()
+    if flag in {"1", "true", "yes", "on"}:
+        return True
+    return Path("/.dockerenv").is_file()
+
+
+def _rewrite_loopback(url: str) -> str:
+    """В контейнере localhost — это сам контейнер. Вызов уходит на хост."""
+    if not url or not running_in_docker():
+        return url
+    parts = urlsplit(url)
+    host = (parts.hostname or "").rstrip(".").lower()
+    if host not in _LOOPBACK_HOSTS:
+        return url
+    port = parts.port
+    auth = ""
+    if parts.username:
+        auth = parts.username
+        if parts.password is not None:
+            auth += ":" + parts.password
+        auth += "@"
+    netloc = f"{auth}host.docker.internal"
+    if port is not None:
+        netloc += f":{port}"
+    rewritten = urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+    if rewritten != url:
+        log.info(
+            "адрес модели: %s заменён на host.docker.internal%s",
+            host,
+            f":{port}" if port else "",
+        )
+    return rewritten
+
+
 def resolve_url(endpoint: str) -> str:
     raw = (endpoint or "").strip() or os.getenv("DRUGLIGHT_API_BASE", "").strip()
     if not raw:
         return ""
     raw = raw.rstrip("/")
-    if raw.endswith("/chat/completions"):
-        return raw
-    return raw + "/chat/completions"
+    if not raw.endswith("/chat/completions"):
+        raw = raw + "/chat/completions"
+    return _rewrite_loopback(raw)
 
 
 def resolve_key(api_key: str) -> str:

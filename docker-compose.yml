@@ -11,10 +11,19 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DRUGLIGHT_CATALOG_PATH: /data/Базы данных_БИОСБОРКА.xlsx
+      DRUGLIGHT_IN_DOCKER: "1"
       DRUGLIGHT_API_BASE: ${DRUGLIGHT_API_BASE:-}
       DRUGLIGHT_API_KEY: ${DRUGLIGHT_API_KEY:-}
       DRUGLIGHT_MODEL: ${DRUGLIGHT_MODEL:-}
       DRUGLIGHT_LOCAL_MODEL: ${DRUGLIGHT_LOCAL_MODEL:-}
+    # .env в образ не копируется. Нет файла — сервис всё равно стартует.
+    env_file:
+      - path: .env
+        required: false
+    # Linux: имя само не появляется. На Docker Desktop Mac оно уже есть;
+    # host-gateway указывает туда же и не ломает доступ к портам хоста.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # Порт 8000 на хост не публикуем: страница ходит в /api через nginx.
     # Для прямой отладки, если порт свободен: ports: ["8000:8000"]
     healthcheck:

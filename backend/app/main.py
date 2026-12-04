@@ -75,6 +75,21 @@ def stream(generator: AsyncIterator[str]) -> StreamingResponse:
     )
 
 
+@app.get("/")
+def root() -> dict[str, object]:
+    return {
+        "ok": True,
+        "service": "Druglight API",
+        "message": (
+            "API запущен. Это не интерфейс. "
+            "Docker: http://127.0.0.1:8080 . "
+            "Локальный Vite: http://127.0.0.1:5173 ."
+        ),
+        "ui": "http://127.0.0.1:8080",
+        "health": "/api/health",
+    }
+
+
 @app.get("/api/health")
 def health() -> dict[str, object]:
     catalog: Catalog = app.state.catalog
