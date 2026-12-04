@@ -1,6 +1,6 @@
 export type Action = "develop" | "license" | "manufacture" | "watch" | "lower";
 
-export type Phase = "idle" | "searching" | "candidates" | "analyzing" | "report";
+export type Phase = "idle" | "searching" | "candidates" | "analyzing" | "report" | "error";
 
 export type SourceRef =
   | { kind: "link"; label: string; url: string }
@@ -46,7 +46,8 @@ export type Candidate = {
   id: string;
   rank: number;
   name: string;
-  code?: string;
+  code?: string | null;
+  sourceRowIds?: string[];
   modality: "Молекула" | "Клеточный продукт";
   mechanism: string;
   mechanismNote: string;
@@ -55,7 +56,7 @@ export type Candidate = {
   cohortLine: string;
   signal: string;
   why: string;
-  badge?: string;
+  badge?: string | null;
   source: SourceRef;
   extraSources: SourceRef[];
   demand: DemandDefaults;

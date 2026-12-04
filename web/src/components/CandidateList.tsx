@@ -12,8 +12,11 @@ export function CandidateList({ candidates, selectedId, onSelect }: CandidateLis
     <section className="release" aria-label="Выпуск кандидатов">
       <header className="release-head">
         <h2>Топ-5</h2>
-        <p>Ранг после схлопывания алиасов. Повтор имени не занял отдельное место.</p>
+        <p>Ранг поставила модель по каталогу БИОСБОРКА. Повтор имени не занял отдельное место.</p>
       </header>
+      {candidates.length === 0 ? (
+        <p className="quiet">Модель не выбрала кандидатов. В рассуждении выше видно, какие строки каталога она сочла релевантными.</p>
+      ) : null}
       <div className="release-list">
         {candidates.map((candidate) => (
           <CandidateCard

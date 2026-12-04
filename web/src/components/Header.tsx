@@ -2,7 +2,8 @@ import type { Phase } from "../stub/types";
 
 const PHASE_LABEL: Record<Phase, string> = {
   idle: "ожидание",
-  searching: "поиск по индексу",
+  searching: "поиск",
+  error: "ошибка",
   candidates: "выпуск",
   analyzing: "досье",
   report: "отчёт готов",

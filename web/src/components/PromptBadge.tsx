@@ -2,6 +2,14 @@ type PromptBadgeProps = {
   blocks: number;
 };
 
+function blocksWord(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return "блок";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "блока";
+  return "блоков";
+}
+
 export function PromptBadge({ blocks }: PromptBadgeProps) {
   return (
     <div className="prompt-badge" role="note">
@@ -12,7 +20,7 @@ export function PromptBadge({ blocks }: PromptBadgeProps) {
       <div>
         <strong>Системный промпт собран</strong>
         <p>
-          структурированный JSON · {blocks} блока · query, candidate, instructions · содержимое скрыто
+          структурированный JSON · {blocks} {blocksWord(blocks)} · query, candidate, instructions · содержимое скрыто
         </p>
       </div>
     </div>

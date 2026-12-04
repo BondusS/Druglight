@@ -119,6 +119,7 @@ a:hover { color: #d8fffb; }
   letter-spacing: 0.04em;
 }
 .phase-pill.is-searching, .phase-pill.is-analyzing { color: var(--cyan); border-color: var(--line-strong); }
+.phase-pill.is-error { color: var(--magenta); border-color: var(--magenta); }
 .phase-pill.is-report { color: var(--cyan); }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .nav-toggle, .text-button, .candidate button, .download, .search-go, .periods button {
@@ -276,7 +277,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .reasoning, .tool, .prompt-badge { padding: 12px 14px; }
 .who, .tool-status, .tool-detail { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .who { color: var(--violet); margin-bottom: 6px; }
-.reasoning-text { white-space: pre-wrap; }
+.reasoning-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .caret {
   display: inline-block;
   width: 7px;
@@ -302,7 +303,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .tool.is-done .tool-dot { background: var(--cyan); }
 @keyframes pulse { 50% { opacity: 0.35; } }
 .tool-detail { color: var(--muted); margin: 6px 0; }
-.tool-result { color: var(--text); }
+.tool-result { color: var(--text); overflow-wrap: anywhere; }
 .prompt-badge { display: flex; gap: 12px; align-items: flex-start; border-style: dashed; }
 .prompt-badge svg { width: 22px; height: 22px; stroke: var(--cyan); fill: none; stroke-width: 1.6; flex: none; }
 .prompt-badge p { color: var(--muted); font-size: 13px; }

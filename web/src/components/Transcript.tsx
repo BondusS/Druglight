@@ -45,6 +45,7 @@ export function Transcript({
 }: TranscriptProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const lastId = items[items.length - 1]?.id ?? "";
+  const live = items.reduce((sum, item) => sum + (item.kind === "reasoning" ? item.text.length : 0), 0);
   const act1 = items.filter((item) => item.act === 1);
   const act2 = items.filter((item) => item.act === 2);
   const showCards = phase === "candidates" || phase === "analyzing" || phase === "report";
@@ -54,7 +55,7 @@ export function Transcript({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       block: "end",
     });
-  }, [lastId, phase]);
+  }, [lastId, phase, live]);
 
   return (
     <div className="transcript">
@@ -110,10 +111,10 @@ function Idle() {
         <span />
       </div>
       <h2>Заболевание, против которого смотрим решения</h2>
-      <p>Дальше — поиск по учебному индексу, пять кандидатов и досье с расчётом.</p>
+      <p>Дальше — поиск по каталогу источников БИОСБОРКА, карточки кандидатов и досье с расчётом.</p>
       <ol>
-        <li>Поиск карточек, не сырого реестра</li>
-        <li>Топ-5 после схлопывания повторов</li>
+        <li>Каталог реестров, без эмбеддингов</li>
+        <li>Модель отбирает кандидатов</li>
         <li>Досье, три сценария, отчёт</li>
       </ol>
     </section>

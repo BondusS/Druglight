@@ -54,7 +54,7 @@ export function App() {
       return;
     }
     setHint("");
-    void run.search(disease, periodId);
+    void run.search(disease, periodId, settings);
   }
 
   function onDownload() {
@@ -106,7 +106,7 @@ export function App() {
             decision={decision}
             sliders={run.sliders}
             recalculated={recalculated}
-            onSelect={(id) => void run.select(id, settings.instructions)}
+            onSelect={(id) => void run.select(id, settings)}
             onSliders={run.setSliders}
             onDownload={onDownload}
           />

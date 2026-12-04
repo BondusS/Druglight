@@ -54,7 +54,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
             type={showKey ? "text" : "password"}
             autoComplete="off"
             spellCheck={false}
-            placeholder="не отправляется"
+            placeholder="пусто — DRUGLIGHT_API_KEY"
             value={settings.apiKey}
             onChange={(event) => onChange({ apiKey: event.target.value })}
           />
@@ -72,7 +72,10 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           onChange={(event) => onChange({ instructions: event.target.value })}
         />
       </label>
-      <p className="settings-note">В демонстрации запрос не отправляется.</p>
+      <p className="settings-note">
+        Запрос идёт на локальный сервер Druglight, затем в OpenAI-совместимый API. Пустые поля читаются из
+        DRUGLIGHT_API_BASE, DRUGLIGHT_API_KEY и DRUGLIGHT_MODEL.
+      </p>
     </aside>
   );
 }
