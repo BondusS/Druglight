@@ -1,0 +1,14 @@
+.env
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+.zcode/
+.idea/
+build/
+sources/
+druglight-rak-предстательной-железы-олапариб-2026-12-01.md
+Кейс_Изварино_Фарма_Радар_перспективных_лекарственных_молекул.pdf
+druglight-рак-предстательной-железы-олапариб-2026-12-01.md
